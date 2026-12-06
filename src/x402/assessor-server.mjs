@@ -71,6 +71,10 @@ const requirements = () => [
 ];
 
 const app = express();
+// Behind a tunnel or a load balancer, req.protocol is the hop's scheme, not
+// the client's. The resource URL is part of what the buyer agrees to pay for,
+// so advertising http:// for an https:// endpoint is wrong, not cosmetic.
+app.set("trust proxy", true);
 
 app.get("/", (_req, res) =>
     res.json({

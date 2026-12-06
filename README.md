@@ -26,7 +26,7 @@ this project is designed around.
 | Deployed to Hedera testnet | **yes** — see below |
 | Assessor agent (sign + publish to HCS) | not yet |
 | Broker agent | not yet |
-| x402 endpoint | not yet |
+| x402 endpoint | **working**, publicly reachable via tunnel |
 | Web UI | not yet |
 
 **Live on Hedera testnet:**
@@ -147,6 +147,43 @@ day to day. The endpoint also rate-limits to roughly one request per two seconds
 answers 429; reading a 429 as "no data" silently skips a period that *does* have data,
 which is how the first run of our own fetcher reported 2024 as the latest year when 2025
 was already published.
+
+## Buy the assessment (x402, 0.1 HBAR)
+
+The assessment is sold over **x402 on Hedera**, settled in native HBAR. Any agent can
+buy it; the broker is just the first customer. Pricing is deliberately near-free —
+**0.1 HBAR per read** — because the point is for the market to use the number, not for
+the number to be a revenue centre.
+
+```bash
+curl -i https://<endpoint>/assessment        # 402, with terms in PAYMENT-REQUIRED
+node scripts/pay-assessment.mjs BUYER        # sign, retry, receive
+```
+
+What you get is the price, the `sourceHash`, **every input with its source URL**, and an
+EIP-712 signature over the *same payload `Syndication.sol` verifies* — so what you bought
+can open a real round, not just look official.
+
+`GET /methodology` is **free**. Paying gets you the number, not the right to know how it
+was made. That is the inverse of a price reporting agency, which sells the number and
+keeps the method.
+
+> **Endpoint URL:** currently a Cloudflare quick tunnel, which rotates on restart, so it
+> is not pinned here. A durable URL lands before submission. The facilitator is **not**
+> publicly exposed — it holds the fee-payer key and is reached only over localhost by the
+> resource server.
+
+Three processes, separated on purpose: the **facilitator** holds the fee-payer key,
+co-signs and submits; the **resource server** holds no facilitator key and serves the
+resource only after settlement; the **client** signs the transfer it is authorising. The
+payer's balance moves by exactly the price — the facilitator absorbs the network fee.
+
+Spend controls stay **on**. `@x402/hedera`'s default asset table lists only USDC for
+testnet, so a bare client refuses to pay in HBAR at all; the escape hatches are
+`allowedAssets: true`, an explicit entry, or `spendControls: false`, and only one of those
+is a guardrail. Ours allows exactly one asset on one network with a **0.5 HBAR
+per-payment ceiling**, so the broker cannot be talked into overpaying by a server that
+simply asks for more.
 
 ## Three properties, enforced in the contract
 
