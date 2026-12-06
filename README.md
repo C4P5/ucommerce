@@ -20,13 +20,14 @@ this project is designed around.
 
 | | |
 |---|---|
-| `Syndication.sol` | **written, compiles, 32 tests green** |
-| Test suite | **32/32 passing** offline against a mocked `0x167` |
+| `Syndication.sol` | **written, deployed, 34 tests green** |
+| Test suite | **34/34 passing** offline against a mocked `0x167` |
 | Assessment pipeline | **working** — `npm run assess`, live official data, keyless |
-| Deployed to Hedera testnet | **yes** — see below |
-| Assessor agent (sign + publish to HCS) | not yet |
-| Broker agent | not yet |
-| x402 endpoint | **working**, publicly reachable via tunnel |
+| Assessment signed + published to HCS | **yes** — topic `0.0.11759420`, seq 1 |
+| Assessment sold over x402 | **yes** — broker paid 0.1 ℏ, settled on chain |
+| A full round opened, filled and cleared | **yes** — offer #0, 1 tonne, units delivered |
+| Autonomous agent loops (decide on a schedule) | not yet — actions are script-driven |
+| External (non-builder) revenue | **not yet** — the Track B gate |
 | Web UI | not yet |
 
 **Live on Hedera testnet:**
@@ -114,9 +115,17 @@ UCO assessment — basis CIF ARA, methodology v1.0.0
   corroboration   $1082.70/t    China exports, HS 1518, FOB unit value (2025)
   live venue      none — pool not created yet (disclosed, not defaulted)
 
-  ASSESSMENT      $1149.38/t   1149381096 micros, 6dp
-  sourceHash      0xf92223…68e5ac
+  ASSESSMENT      $1149.50/t   1149500000 micros, 6dp
+  sourceHash      0xe5cce7…8cd3ff
+
+  One-tonne round: 100 units x 10 kg at $11.49/unit = $1149.50/round
 ```
+
+The published figure is **$1,149.50**, not the raw `$1,149.38` anchor, because the
+assessment is **snapped to a $0.25/tonne tick** — Bursa FUCO's own minimum price
+fluctuation. That is realism, and it also makes the contract's precision guard a
+non-issue: any multiple of $0.25 divides evenly into every whole-kilogram unit size,
+whereas the raw micro-precision figure does not and reverts `BadTerms`.
 
 - **Anchor** — the implied unit value (`value ÷ net weight`) of Dutch UCO imports from
   UN Comtrade. $1,149.38/t lands inside the independently verified CIF ARA band of
