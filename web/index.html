@@ -23,6 +23,17 @@
   </nav>
 </header>
 
+<noscript>
+  <p class="noscript">
+    This board reads the contract live from the Hedera mirror node in your browser,
+    so the figures need JavaScript. Without it, everything here is still verifiable
+    directly:
+    <a href="https://hashscan.io/testnet/contract/0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d">the contract</a>,
+    <a href="https://hashscan.io/testnet/topic/0.0.11759420">the signed assessment</a>, and
+    <a href="https://github.com/C4P5/ucommerce">the source</a>.
+  </p>
+</noscript>
+
 <main id="top">
 
   <section class="lede">
@@ -40,35 +51,35 @@
     <div class="ticket__head">
       <h2 id="ticket-h">
         <span class="ticket__series" data-f="series">UCOARA</span>
-        <span class="ticket__round">round <span class="num" data-f="offerId">1</span></span>
+        <span class="ticket__round">round <span class="num" data-f="offerId">—</span></span>
       </h2>
-      <p class="state state--open" data-f="state" data-state="OPEN">Open</p>
+      <p class="state state--open" data-f="state" data-state="OPEN">Reading…</p>
     </div>
 
     <div class="ticket__body">
 
       <div class="gauge-wrap">
-        <div class="gauge" role="img" data-f="gaugeLabel" aria-label="35 of 100 units sold">
-          <div class="gauge__fill" data-f="gaugeFill" style="--fill:35%"></div>
+        <div class="gauge" role="img" data-f="gaugeLabel" aria-label="reading the chain">
+          <div class="gauge__fill" data-f="gaugeFill"></div>
           <div class="gauge__ticks" aria-hidden="true">
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </div>
         </div>
         <p class="gauge__read">
-          <strong class="num" data-f="sold">35</strong> of
-          <span class="num" data-f="total">100</span> units taken ·
-          <strong class="num" data-f="left">65</strong> left ·
+          <strong class="num" data-f="sold">—</strong> of
+          <span class="num" data-f="total">—</span> units taken ·
+          <strong class="num" data-f="left">—</strong> left ·
           closes in <span class="num" data-f="closes">—</span>
         </p>
       </div>
 
       <dl class="terms">
-        <div><dt>Lot</dt><dd class="num"><span data-f="tonnes">1</span> tonne</dd></div>
-        <div><dt>Unit</dt><dd class="num"><span data-f="unitKg">10</span> kg</dd></div>
-        <div><dt>Assessment</dt><dd class="num">$<span data-f="price">1,149.50</span>/t</dd></div>
-        <div><dt>Unit price</dt><dd class="num">$<span data-f="unitPrice">11.495</span></dd></div>
-        <div><dt>Round</dt><dd class="num">$<span data-f="roundTotal">1,149.50</span></dd></div>
-        <div><dt>Broker fee</dt><dd class="num"><span data-f="fee">1.00</span>% on fill</dd></div>
+        <div><dt>Lot</dt><dd class="num"><span data-f="tonnes">—</span> tonne</dd></div>
+        <div><dt>Unit</dt><dd class="num"><span data-f="unitKg">—</span> kg</dd></div>
+        <div><dt>Assessment</dt><dd class="num">$<span data-f="price">—</span>/t</dd></div>
+        <div><dt>Unit price</dt><dd class="num">$<span data-f="unitPrice">—</span></dd></div>
+        <div><dt>Round</dt><dd class="num">$<span data-f="roundTotal">—</span></dd></div>
+        <div><dt>Broker fee</dt><dd class="num"><span data-f="fee">—</span>% on fill</dd></div>
       </dl>
     </div>
 
@@ -108,26 +119,26 @@
         <tr>
           <th scope="row">Anchor</th>
           <td>Netherlands imports, HS 1518, CIF unit value <a class="src" data-f="anchorUrl" href="https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=528&amp;period=2025&amp;cmdCode=151800&amp;flowCode=M&amp;partnerCode=0">source</a></td>
-          <td class="r num" data-f="anchorPeriod">2025</td>
-          <td class="r num">$<span data-f="anchorValue">1,149.38</span></td>
+          <td class="r num" data-f="anchorPeriod">—</td>
+          <td class="r num">$<span data-f="anchorValue">—</span></td>
         </tr>
         <tr>
           <th scope="row">Corroboration</th>
           <td>China exports, HS 1518, FOB unit value <a class="src" data-f="corrobUrl" href="https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=156&amp;period=2025&amp;cmdCode=151800&amp;flowCode=X&amp;partnerCode=0">source</a></td>
-          <td class="r num" data-f="corrobPeriod">2025</td>
-          <td class="r num">$<span data-f="corrobValue">1,082.70</span></td>
+          <td class="r num" data-f="corrobPeriod">—</td>
+          <td class="r num">$<span data-f="corrobValue">—</span></td>
         </tr>
         <tr>
           <th scope="row">Live venue</th>
           <td>Secondary pool mid, read keyless from the mirror node</td>
           <td class="r">—</td>
-          <td class="r" data-f="liveValue">no pool yet</td>
+          <td class="r" data-f="liveValue">—</td>
         </tr>
         <tr class="sheet__total">
           <th scope="row">Published</th>
           <td>Snapped to a $0.25/tonne tick, the smallest increment a listed UCO contract quotes</td>
           <td class="r num" data-f="publishedAt">—</td>
-          <td class="r num">$<span data-f="publishedValue">1,149.50</span></td>
+          <td class="r num">$<span data-f="publishedValue">—</span></td>
         </tr>
       </tbody>
     </table>
@@ -236,7 +247,7 @@
     the word <em>deliverable</em> is deliberately absent, because there is no mechanism
     behind it. <a href="https://github.com/C4P5/ucommerce">Read the source.</a>
   </p>
-  <p class="colophon__status" data-f="status" role="status">—</p>
+  <p class="colophon__status" data-f="status" role="status">Reading the chain…</p>
 </footer>
 
 <script src="app.js" defer></script>

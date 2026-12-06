@@ -483,3 +483,13 @@ h1 {
   .sheet--rounds thead th:nth-child(5),
   .sheet--rounds tbody td:nth-child(5) { display: none; }
 }
+
+/* No JavaScript means no chain reads, so say what is still checkable. */
+.noscript {
+  margin: 0;
+  padding: 0.9rem var(--gut);
+  border-bottom: 1px solid var(--rule-firm);
+  background: var(--accent-wash);
+  font-size: 0.875rem;
+  color: var(--ink);
+}
