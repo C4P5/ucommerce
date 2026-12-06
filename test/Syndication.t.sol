@@ -54,7 +54,7 @@ contract SyndicationTest is Test {
 
         vm.deal(owner, 100 ether);
         vm.prank(owner);
-        syn.initialize{value: 15 ether}();
+        syn.initialize{value: 50 ether}();
 
         for (uint256 i = 0; i < 10; i++) {
             address b = makeAddr(string.concat("buyer", vm.toString(i)));
@@ -413,7 +413,7 @@ contract SyndicationTest is Test {
         Syndication s2 = new Syndication(owner, address(hostile), assessor, broker, FEE_BPS);
         vm.deal(owner, 100 ether);
         vm.prank(owner);
-        s2.initialize{value: 15 ether}();
+        s2.initialize{value: 50 ether}();
 
         (Syndication.Assessment memory a, bytes memory sig) = (
             Syndication.Assessment({
@@ -584,6 +584,44 @@ contract SyndicationTest is Test {
     }
 
     // ────────────────────────────────────────────────────────── initialize ──
+
+    /// Token creation is paid in HBAR and the precompile keeps only what it
+    /// needs. On real testnet that left 25.50 HBAR sitting in the contract with
+    /// no function able to move it — stranded funds, which is the defect class
+    /// this design exists to argue against. The excess must come back.
+    function test_initializeStrandsNoHbarInTheContract() public {
+        Syndication fresh = new Syndication(owner, address(usdc), assessor, broker, FEE_BPS);
+        vm.deal(owner, 100 ether);
+
+        // Simulate what the real network did: creation consumed ~24.5 HBAR and
+        // left the remainder sitting in the contract, credited at the protocol
+        // level rather than through an EVM call.
+        uint256 leftover = 25.5 ether;
+        vm.deal(address(fresh), leftover);
+
+        // Read the fee BEFORE the prank: hts.CREATE_FEE() is an external call
+        // and would consume it, so initialize would arrive from the test
+        // contract instead of the owner.
+        uint256 fee = hts.CREATE_FEE();
+        uint256 before = owner.balance;
+
+        vm.prank(owner);
+        fresh.initialize{value: fee}();
+
+        assertEq(address(fresh).balance, 0, "HBAR stranded in the contract");
+        assertEq(owner.balance, before - fee + leftover, "the leftover was not handed back");
+    }
+
+    /// 20 HBAR really did revert on testnet with INSUFFICIENT_TX_FEE (9), and
+    /// the contract surfaces the raw HTS code rather than a bare revert — which
+    /// is the only reason that failure was diagnosable at all.
+    function test_underpaidTokenCreationRevertsWithTheHtsCode() public {
+        Syndication fresh = new Syndication(owner, address(usdc), assessor, broker, FEE_BPS);
+        vm.deal(owner, 100 ether);
+        vm.prank(owner);
+        vm.expectRevert(abi.encodeWithSelector(Syndication.HtsFailed.selector, int64(9)));
+        fresh.initialize{value: 20 ether}();
+    }
 
     function test_initializeIsOneShotAndOwnerOnly() public {
         vm.prank(stranger);

@@ -161,6 +161,7 @@ contract Syndication is Ownable2Step, EIP712, HederaTokenService, KeyHelper, Exp
     error EmptyPot();
     error HtsFailed(int64 code);
     error UnexpectedTransferAmount(uint256 expected, uint256 received);
+    error HbarRefundFailed();
 
     // ───────────────────────────────────────────────────────── construction ──
 
@@ -229,6 +230,22 @@ contract Syndication is Ownable2Step, EIP712, HederaTokenService, KeyHelper, Exp
 
         uco = created;
         emit Initialized(created, address(settlement), settlementDecimals);
+
+        // MEASURED on Hedera testnet 2026-12-06: creating this token cost
+        // ~24.5 HBAR, and the precompile keeps only what it needs — the
+        // remainder stays in the contract. With no payable function other than
+        // this one and no receive(), that remainder would be stranded forever:
+        // the same "no withdraw path" defect this whole design is built
+        // against, in miniature. Hand it straight back.
+        //
+        // This moves HBAR, never settlement or UCO, so it does not weaken
+        // "the owner cannot touch pooled funds" — and it is one-shot, because
+        // initialize can only ever run once.
+        uint256 left = address(this).balance;
+        if (left > 0) {
+            (bool ok,) = payable(msg.sender).call{value: left}("");
+            if (!ok) revert HbarRefundFailed();
+        }
     }
 
     // ────────────────────────────────────────── owner powers: never funds ──

@@ -23,11 +23,32 @@ this project is designed around.
 | `Syndication.sol` | **written, compiles, 32 tests green** |
 | Test suite | **32/32 passing** offline against a mocked `0x167` |
 | Assessment pipeline | **working** — `npm run assess`, live official data, keyless |
-| Deployed to testnet | not yet |
+| Deployed to Hedera testnet | **yes** — see below |
 | Assessor agent (sign + publish to HCS) | not yet |
 | Broker agent | not yet |
 | x402 endpoint | not yet |
 | Web UI | not yet |
+
+**Live on Hedera testnet:**
+
+| | |
+|---|---|
+| `Syndication.sol` | [`0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d`](https://hashscan.io/testnet/contract/0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d) · `0.0.11759020` |
+| UCO unit token | [`0.0.11759041`](https://hashscan.io/testnet/token/0.0.11759041) — "UCOMMERCE UCO CIF ARA" (UCOARA), 3 dp, **supply key only** |
+| Settlement | [`0.0.5449`](https://hashscan.io/testnet/token/0.0.5449) |
+
+The token's key structure is checked against the mirror node by
+`scripts/spike5-initialize.mjs`, not asserted here: `admin_key`, `kyc_key`,
+`freeze_key`, `wipe_key`, `pause_key` and `fee_schedule_key` are all **`none`**. There is
+no key in existence that could freeze or seize a holder's units, including ours.
+
+> **Disclosure: the live instance above predates one fix.** Measured on testnet, HTS token
+> creation cost ~24.5 ℏ and the precompile returned the unspent remainder to the
+> *contract*, leaving **25.50 ℏ** in it with no function able to move it — stranded funds,
+> which is the defect class this project is built against. `initialize` now hands the
+> remainder back to the caller (`test_initializeStrandsNoHbarInTheContract`). The deployed
+> instance was created before that change and still holds the 25.50 ℏ; the final
+> submission deployment includes the fix. Said here rather than left to be found.
 
 Run the tests:
 

@@ -82,6 +82,7 @@ contract MockHts {
     int32 internal constant SUCCESS = 22;
     int32 internal constant TOKEN_ALREADY_ASSOCIATED = 194;
     int32 internal constant INVALID_TOKEN_ID = 167;
+    int32 internal constant INSUFFICIENT_TX_FEE = 9;
 
     mapping(address => address) public treasuryOf; // token => treasury
     mapping(address => mapping(address => bool)) public associated; // account => token
@@ -97,15 +98,34 @@ contract MockHts {
         return SUCCESS;
     }
 
+    /// MEASURED on Hedera testnet 2026-12-06: creating a fungible token cost
+    /// ~24.5 HBAR, 20 HBAR reverted with INSUFFICIENT_TX_FEE (code 9), and the
+    /// precompile **returned the unspent remainder to the calling contract**
+    /// rather than keeping all of msg.value. Modelling that matters: a mock
+    /// that swallows the whole value hides the stranded-HBAR problem the real
+    /// network exposed.
+    uint256 public constant CREATE_FEE = 24.5 ether;
+
     function createFungibleToken(
         IHederaTokenService.HederaToken memory token,
         int64, /* initialTotalSupply */
         int32 decimals
     ) external payable returns (int32, address) {
+        if (msg.value < CREATE_FEE) return (INSUFFICIENT_TX_FEE, address(0));
+
         MockHtsToken t =
             new MockHtsToken(token.name, token.symbol, uint8(uint32(decimals)), token.treasury);
         treasuryOf[address(t)] = token.treasury;
         associated[token.treasury][address(t)] = true;
+
+        // NOT modelled here: returning the change. On Hedera the unspent
+        // remainder appears in the calling contract's balance, credited at the
+        // protocol level. An EVM mock can only do that with a plain
+        // `call{value:}`, which requires the recipient to declare `receive()` —
+        // and Syndication deliberately has none, because a `receive()` would
+        // let anyone strand HBAR in it. So the mock keeps the whole value and
+        // the leftover is simulated with `vm.deal` in the test instead, which
+        // is the same protocol-level credit by a different route.
         return (SUCCESS, address(t));
     }
 
