@@ -207,10 +207,10 @@ contract Syndication is Ownable2Step, EIP712, HederaTokenService, KeyHelper, Exp
         ) revert HtsFailed(ar);
 
         IHederaTokenService.HederaToken memory t;
-        t.name = "UCOMMERCE UCO FOB ARA";
+        t.name = "UCOMMERCE UCO CIF ARA";
         t.symbol = "UCOARA";
         t.treasury = address(this);
-        t.memo = "1 token = 1 kg UCO, Argus FOB ARA basis, cash-settled";
+        t.memo = "1 token = 1 kg UCO, CIF ARA basis, cash-settled";
         t.tokenSupplyType = false; // INFINITE: minted per filled round
         t.freezeDefault = false;
 

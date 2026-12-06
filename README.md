@@ -22,8 +22,9 @@ this project is designed around.
 |---|---|
 | `Syndication.sol` | **written, compiles, 32 tests green** |
 | Test suite | **32/32 passing** offline against a mocked `0x167` |
-| Deployed to testnet | not yet — accounts awaiting funding |
-| Assessor agent | not yet |
+| Assessment pipeline | **working** — `npm run assess`, live official data, keyless |
+| Deployed to testnet | not yet |
+| Assessor agent (sign + publish to HCS) | not yet |
 | Broker agent | not yet |
 | x402 endpoint | not yet |
 | Web UI | not yet |
@@ -53,27 +54,78 @@ subscription can audit**. Three consequences:
 3. **The paper market is 5–10× the physical one** (Greenea), priced by participants
    who never touch a litre.
 
-Verified while scoping this: there is **no free, machine-readable UCO assessment on
-any basis**. Bursa Malaysia returns 403 to automated requests, CME drops the
-connection, and Fastmarkets and Quantum Commodity Intelligence both publish the series
-*names* and paywall every value. The number this entire market prices against cannot
-be read by a program.
+Verified while scoping this: **no PRA assessment is machine-readable for free, on any
+basis.** Bursa Malaysia returns 403 to automated requests, CME drops the connection, and
+Fastmarkets and Quantum Commodity Intelligence both publish the series *names* and
+paywall every value. The number this market prices against cannot be read by a program.
+
+**But official trade statistics can be**, and that is what this project prices against
+instead — see [the assessment](#the-assessment) below.
 
 ## What it does
 
 - **The unit.** A round syndicates **one tonne** — a real UCO handling unit, the
   IBC/tote scale at which aggregators move oil before consolidating into ~20–24 mt
   flexitanks and 500 mt barges — into **100 units of 10 kg**, at the real assessment
-  price per tonne. Quoted on the **Argus UCO FOB ARA** basis: the assessment whose
-  500 mt barge and 14–28 day forward window this design actually implements, and the
-  only basis with both a physical trade and a listed contract settling on the same
-  number.
+  price per tonne. Quoted on the **CIF ARA** basis — UCO delivered into
+  Amsterdam–Rotterdam–Antwerp, the hub where the European physical trade clears, and
+  the basis for which a free, official, reproducible price series actually exists.
 - **The instrument** is a fungible, cash-settled front-month claim. Fungible because an
   AMM cannot trade "lot #47". **Cash-settled, and we do not use the word
   "deliverable"** — there is no mechanism behind it, so there is no claim.
 - **Nothing is scaled down for the demo.** The tonne, the 10 kg unit and the price per
   tonne are all real. The production path to a 25 mt exchange lot is the same contract
   with `tonnes = 25, unitKg = 250`.
+
+## The assessment
+
+A price reporting agency collects reported trades, applies a methodology, and publishes
+a number. **The inputs are never shown — the unpublished inputs are the product.** This
+does the same job with every input published, which is the one thing a PRA structurally
+cannot do.
+
+Every input is free, official and keyless. Run `npm run assess`:
+
+```
+UCO assessment — basis CIF ARA, methodology v1.0.0
+
+  anchor          $1149.38/t    Netherlands imports, HS 1518, CIF unit value (2025)
+  corroboration   $1082.70/t    China exports, HS 1518, FOB unit value (2025)
+  live venue      none — pool not created yet (disclosed, not defaulted)
+
+  ASSESSMENT      $1149.38/t   1149381096 micros, 6dp
+  sourceHash      0xf92223…68e5ac
+```
+
+- **Anchor** — the implied unit value (`value ÷ net weight`) of Dutch UCO imports from
+  UN Comtrade. $1,149.38/t lands inside the independently verified CIF ARA band of
+  $1,045–1,200/t.
+- **Corroboration** — Chinese UCO exports on the same HS line, $1,082.70/t FOB. The
+  $66.68/t spread to CIF is a sane freight-and-insurance number. If the two series ever
+  disagree by more than 2×, **no assessment is published at all** — the data pull is
+  assumed broken.
+- **Live venue** — the mid of our own SaucerSwap pool, read keyless off the mirror node.
+  It pulls the anchor by `0.25`, **bounded to ±10%**. A thin venue is manipulable by
+  whoever supplies the volume, so manipulating the pool buys at most 10%, visibly, on
+  chain. An absent input is *disclosed*, never defaulted to zero.
+- **`sourceHash`** commits to the canonical JSON of every input, and the agent signs it.
+  The contract then refuses to open an offer priced off an unsigned number.
+
+**Reproduce our number yourself** — these two URLs need no key:
+
+```
+https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=528&period=2025&cmdCode=151800&flowCode=M&partnerCode=0
+https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=156&period=2025&cmdCode=151800&flowCode=X&partnerCode=0
+```
+
+**Limitations, stated rather than discovered:** HS 1518.00 is "animal or vegetable fats
+and oils, chemically modified" — UCO dominates these particular trade lines but is not
+the only item in them, so this is a labelled proxy. The keyless tier serves **annual**
+data about a year behind, so the anchor is structural and the live pool is what moves
+day to day. The endpoint also rate-limits to roughly one request per two seconds and
+answers 429; reading a 429 as "no data" silently skips a period that *does* have data,
+which is how the first run of our own fetcher reported 2024 as the latest year when 2025
+was already published.
 
 ## Three properties, enforced in the contract
 
@@ -152,8 +204,12 @@ transition.
 |---|---|---|
 | Lot | 1 tonne | 25 mt |
 | Unit | 100 × 10 kg | 100 × 250 kg |
-| Price @ ~$1,200/t | **$12/unit**, $1,200/round | $300/unit, $30,000/lot |
-| Broker fee @ 1% | **$12/round** | $300/lot |
+| Price @ the live assessment, $1,149.38/t | **$11.49/unit**, $1,149.38/round | $287.35/unit, $28,734.53/lot |
+| Broker fee @ 1% | **$11.49/round** | $287.35/lot |
+
+The price is not a constant in this table — it is whatever `npm run assess` returns on
+the day, which is why the contract takes it from a signed assessment rather than a
+config file.
 
 The fee is charged **only on a filled round**. A missed round refunds in full and earns
 the broker nothing.

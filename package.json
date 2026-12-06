@@ -6,11 +6,13 @@
   "description": "Agentic UCO syndication market on Hedera",
   "scripts": {
     "spike:keys": "node scripts/spike1-keys.mjs",
-    "spike:fund": "node scripts/spike2-check-funding.mjs"
+    "spike:fund": "node scripts/spike2-check-funding.mjs",
+    "assess": "node scripts/assess.mjs"
   },
   "dependencies": {
     "@hiero-ledger/hiero-contracts": "^0.2.0",
     "@hiero-ledger/sdk": "^2.91.0",
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "ethers": "^6.17.0"
   }
 }

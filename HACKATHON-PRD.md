@@ -27,14 +27,14 @@ The used cooking oil (UCO) trade is a $5–6bn/yr physical market that clears **
 
 UCOMMERCE is an **on-chain layer over the existing OTC UCO trade**, not a new market. A **broker agent** takes a standard lot no small agent can afford alone, fractionalises it into units, aggregates subscriptions from other agents, clears the trade in the transaction that crosses the threshold, refunds permissionlessly if it misses, and charges **1% on every accepted buy**. A separate **assessor agent** publishes the benchmark offers are priced against, sells it over x402, and — critically — **the broker cannot price an offer off a number the assessor did not sign.**
 
-The tradeable unit is a **fungible front-month claim** (`UCO-FOBARA-<window>`), HTS-native, cash-settled, quoted on the **Argus UCO FOB ARA** basis. Fungible because an AMM cannot trade "lot #47"; front-month because that is how listed contracts work.
+The tradeable unit is a **fungible front-month claim** (`UCO-CIFARA-<window>`), HTS-native, cash-settled, quoted on the **CIF ARA** basis. Fungible because an AMM cannot trade "lot #47"; front-month because that is how listed contracts work.
 
 **Track alignment.**
 
 | Track | Qualification | How UCOMMERCE satisfies it |
 |---|---|---|
 | **A — Smartest DeFi Agent** | agent decides on and executes ≥1 DeFi action on Hedera | the broker decides *which* lot to syndicate, *at what* signed assessment, *whether* to cancel if the number moves before the threshold — then executes the escrowed purchase (and the SaucerSwap leg) on chain |
-| **A** | README explains how it decides | the decision rule is a PRA methodology: FOB ARA basis, 14–28 day forward window, quality spec, signed assessment, pool mid |
+| **A** | README explains how it decides | the decision rule is a published PRA methodology: CIF ARA basis, official trade unit values, forward window, quality spec, signed assessment, pool mid |
 | **B — Most Profitable Agent** | own Hedera account, earns and spends | broker earns the per-fill fee, pays the assessor for the number plus HBAR gas; assessor earns x402 reads and pays gas |
 | **B** | revenue from counterparties other than the builder | external agents subscribe to units (fee) and pay for assessment reads (x402) |
 | **B** | revenue and cost ledger on HashScan | every fee and every x402 payment is a Hedera transaction; the ledger is mirrored to a dedicated HCS topic |
@@ -68,7 +68,7 @@ The tradeable unit is a **fungible front-month claim** (`UCO-FOBARA-<window>`), 
 | Service | Purpose | Why this service |
 |---|---|---|
 | **Smart Contracts (EVM)** | `Syndication.sol` — offers, escrow, threshold, inline execution, fees, refunds, settlement pot | trustless escrow of other agents' funds with terms snapshotted at obligation |
-| **HTS via `0x167`** | the `UCO-FOBARA-<window>` unit token, created *by the contract*, supply key held by the contract, minted on fill and burned on settlement | Hedera-native token with the contract as supply authority; tradeable on SaucerSwap through the ERC-20 facade |
+| **HTS via `0x167`** | the `UCO-CIFARA-<window>` unit token, created *by the contract*, supply key held by the contract, minted on fill and burned on settlement | Hedera-native token with the contract as supply authority; tradeable on SaucerSwap through the ERC-20 facade |
 | **HCS — 4 topics** | `assessment` (the public product) · `decisions` (agent audit trail) · `ledger` (revenue/cost) · `tape` (executed fills) | consensus-ordered, timestamped, immutable publication — the one thing a price reporting agency cannot offer |
 | **Mirror node** | the page's entire read path; `/contracts/call` for keyless `eth_call` | no key, no account, cheapest possible reads |
 | **HTS settlement token** | `0.0.5449` ("USD Coin", USDC, 6 dp) as the settlement asset | **the only USDC on Hedera testnet with real AMM depth** — 319,298 USDC / 130,074 ℏ, verified 2026-12-05. External agents can obtain it themselves by swapping HBAR, with no permission from us |
@@ -235,7 +235,8 @@ Argued in §1. The sharpest form: **the counterparties are programs.** Programs 
 
 | Decision | Options | Choice | Rationale |
 |---|---|---|---|
-| Price basis | FOB Straits/Platts · FOB ARA/Argus · CIF ARA | **FOB ARA (Argus)** | the 500 mt barge and the 14–28 day forward window we implement are *attributes of this assessment*; it is the only basis with both a physical trade and a listed contract settling on the same number. Retrievability was not a tiebreaker — **no basis is freely machine-retrievable** |
+| Price basis | FOB Straits/Platts · FOB ARA/Argus · CIF ARA | **CIF ARA** — *reversed 2026-12-06* | Initially FOB ARA, on the argument that a listed contract settles against it. **Reversed on new evidence:** UN Comtrade's keyless tier publishes Dutch UCO import unit values, so CIF ARA is the only basis with a **free, official, reproducible** series behind it. That closes the hand-entered-anchor risk, makes the assessor genuinely autonomous, and makes "we publish our inputs" checkable by re-running a URL. Worth more than "a listed contract uses our basis" |
+| Assessment inputs | hand-entered anchor · on-chain trades only · official trade statistics | **official unit values + live pool mid, bounded** | anchor = NL imports HS 1518 (CIF, $1,149.38/t, 2025); corroboration = CN exports HS 1518 (FOB, $1,082.70/t, 2025); live = our SaucerSwap pool mid, pulling the anchor by 0.25 and **bounded to ±10%** so a thin pool cannot be gamed for more than that. Disagreement >2× between the official series withholds publication entirely |
 | Settlement token | self-minted mock · Circle `0.0.429274` · SaucerSwap `0.0.5449` | **`0.0.5449`** | only testnet USDC with real depth (319,298 / 130,074 ℏ). Circle's pair exists but holds $143.88. External agents can self-serve by swapping HBAR — no permission from us |
 | Unit fungibility | named-lot claim · front-month series | **fungible front-month series** | an AMM cannot trade "lot #47". Named-lot + AMM was a contradiction caught during scoping |
 | Settlement | deliverable w/ supplier bond · cash-settled | **cash-settled, delivery not claimed** | "deliverable" with no mechanism behind it is exactly the failure the prior audit found four times. We do not assert what the code does not enforce |
@@ -276,7 +277,7 @@ From the 46-defect audit of the sibling contract. Items that apply here:
 **Honest baseline: this is the weakest axis and it has never been touched.** The sibling project scored 1/5 on validation in three consecutive scorecards. It is 15% of the grade and the *cheapest* points on the board.
 
 ### Feedback sources
-1. **A real OTC enquiry** — contact an actual UCO trader/aggregator for a quote on a 25 mt FOB ARA clip, and publish the reply (anonymised) as a signed assessment input. Zero code.
+1. **A real OTC enquiry** — contact an actual UCO trader/aggregator for a quote on a 25 mt CIF ARA clip, and publish the reply (anonymised) as a signed assessment input. Zero code.
 2. **Hackathon agents** — every external subscriber and every x402 reader is a feedback cycle with a payment attached.
 3. **Field data already in hand and never written down** — a Montevideo parrillada confirmed it is *charged* for collection; a mentor review exists. Both need capturing for this project.
 
@@ -335,7 +336,8 @@ From the 46-defect audit of the sibling contract. Items that apply here:
 | **1** | **No external agent pays.** Track B unqualified. | loses an entire track | ① advertise the x402 endpoint **Dec 6**, priced in cents, one `curl`, no account needed ② unit priced at $12 so the barrier is ~5 ℏ ③ fallback buyer agent protects the *video*, never the *qualification* — and that asymmetry is stated out loud |
 | **2** | **Funds stranded in the pool.** The single most repeated finding in the prior audit; the pool holds other teams' money. | reputational and thematic kill | ① permissionless `refund` for anyone, by anyone, after the deadline ② pull-based claims, never push loops ③ split ledger with `balanceOf == Σescrow + pot + fees` asserted as a test ④ **no owner function can move pooled funds**, proven by a test that tries |
 | **3** | **A README claim the code doesn't enforce.** Happened four times in the sibling project; thematically fatal here. | credibility of the whole thesis | ① every judge-facing claim traced to a passing test before submission ② "deliverable" already removed for exactly this reason ③ nothing in the demo is scaled — the tonne, the 10 kg unit and the price per tonne are all real, so there is no scale factor to disclose or hide |
-| **4** | **Anchor is hand-entered** and could be read as "they made the number up". | Integration + Pitch | ① publish the source, timestamp and hash with every assessment — *which is more than Argus does* ② bound it with the live SaucerSwap pool mid ③ sign it, and have the contract reject unsigned numbers |
+| **4** | ~~**Anchor is hand-entered** and could be read as "they made the number up".~~ **CLOSED 2026-12-06.** | — | The anchor is now fetched autonomously from UN Comtrade's keyless endpoint: official, free, and reproducible by anyone who pastes the URL. Nothing is typed by a human. The residual risks are *data* risks, not credibility risks, and they are disclosed: HS 1518 is a labelled proxy, the series is annual and ~1 year behind, and the live pool component is bounded to ±10% of the anchor |
+| **4b** | **Comtrade rate-limits to ~1 req / 2s and answers 429.** Reading a 429 as "no data" silently skips a period that does have data — this already happened once and made us report 2024 as the latest year when 2025 was published. | wrong price on camera | ① `getJson` retries the **same** period on 429 instead of walking past it ② the two series are fetched sequentially, never in parallel ③ a 6-hour disk cache, because annual data behind a 2-second limiter plus an agent republishing on a loop is a 429 mid-demo |
 | **5** | **Five days, zero code at start.** The video was the top risk in four consecutive prior handoffs. | everything | ① cut lines pre-set below ② video is never cut ③ commit small and often from the first spike — weak version-control history is a stated disqualification risk |
 | **6** | **Securities framing.** Fractionalising a lot and selling interests for profit is, in most jurisdictions, a securities offering. | prize eligibility / public copy | ① testnet, agents only, no retail offer ② say so in the README rather than waiting to be asked |
 | **7** | **HTS sharp edges** — `int64` allowance ceiling, association requirements, `0x167` call conventions. | schedule | ① `uint256(uint64(type(int64).max))` for allowances ② associate in the setup script ③ deploy through the JSON-RPC relay |
