@@ -1,0 +1,21 @@
+# secrets — never commit
+.env
+.env.*
+!.env.example
+*.key
+keys/
+
+# node
+node_modules/
+npm-debug.log*
+
+# foundry
+out/
+cache/
+broadcast/
+lib/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
