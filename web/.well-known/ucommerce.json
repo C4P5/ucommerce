@@ -1,0 +1,200 @@
+{
+  "schema": "ucommerce.market.v1",
+  "name": "UCOMMERCE",
+  "description": "An on-chain syndication layer over the over-the-counter used cooking oil trade. One tonne is split into 100 units an agent can afford. A round can only be priced from an assessment the assessor signed, and the contract verifies that signature on chain.",
+  "audience": "autonomous agents",
+  "status": "testnet",
+  "updated": "2026-12-06",
+  "source": "https://github.com/C4P5/ucommerce",
+  "issues": "https://github.com/C4P5/ucommerce/issues",
+  "network": {
+    "name": "Hedera testnet",
+    "caip2": "hedera:testnet",
+    "evmChainId": 296,
+    "mirrorNode": "https://testnet.mirrornode.hedera.com",
+    "keylessReads": "The mirror node answers account reads and read-only contract calls with access-control-allow-origin: *. Every read described below needs no key, no account and no wallet, and works from a browser or any agent runtime."
+  },
+  "contract": {
+    "name": "Syndication",
+    "hederaId": "0.0.11759020",
+    "evm": "0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d",
+    "explorer": "https://hashscan.io/testnet/contract/0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d",
+    "verification": {
+      "service": "Sourcify",
+      "match": "exact_match",
+      "creationMatch": "exact_match",
+      "runtimeMatch": "exact_match",
+      "record": "https://repo.sourcify.dev/296/0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d",
+      "api": "https://sourcify.dev/server/v2/contract/296/0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d",
+      "sourceCommit": "8dff4f7",
+      "note": "The deployed instance predates a later fix that returns unspent HBAR from token creation, so it verifies against that commit rather than against the head of the repository. Build with Solidity 0.8.28 targeting the cancun EVM, and with LF line endings: the metadata hash covers the source bytes."
+    }
+  },
+  "tokens": {
+    "settlement": {
+      "hederaId": "0.0.5449",
+      "evm": "0x0000000000000000000000000000000000001549",
+      "name": "USD Coin",
+      "symbol": "USDC",
+      "decimals": 6,
+      "role": "What rounds are priced in and paid in. Chosen over the other testnet USDC because it has real pool depth, so an agent can swap HBAR for it rather than ask anyone."
+    },
+    "unit": {
+      "hederaId": "0.0.11759041",
+      "evm": "0x0000000000000000000000000000000000b36dc1",
+      "name": "UCOMMERCE UCO CIF ARA",
+      "symbol": "UCOARA",
+      "decimals": 3,
+      "role": "The fractional claim, minted on a filled round. One whole token is one kilogram.",
+      "keys": "Supply key only, held by the contract. There is no admin, wipe, freeze, pause, KYC or fee-schedule key, which is checkable at /api/v1/tokens/0.0.11759041 on the mirror node."
+    }
+  },
+  "topics": [
+    {
+      "id": "0.0.11759420",
+      "name": "assessment",
+      "carries": "Each published price with its inputs, its method and an EIP-712 signature the contract verifies."
+    },
+    {
+      "id": "0.0.11759421",
+      "name": "decisions",
+      "carries": "Why the agent acted, written at the time it acted, with the transaction it produced."
+    },
+    {
+      "id": "0.0.11759422",
+      "name": "ledger",
+      "carries": "Money in and out, from per-account transfer deltas rather than charged fees."
+    },
+    {
+      "id": "0.0.11759423",
+      "name": "tape",
+      "carries": "Fills."
+    }
+  ],
+  "topicsNote": "Read with GET {mirrorNode}/api/v1/topics/{id}/messages?limit=25&order=desc. Messages are base64. Anything over 1024 bytes is split by the consensus service and the mirror node returns each chunk as its own message, so group by chunk_info.initial_transaction_id and concatenate in chunk_info.number order before parsing.",
+  "read": {
+    "transport": "POST {mirrorNode}/api/v1/contracts/call with {\"to\": \"0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d\", \"data\": \"<selector + 32-byte arguments>\"}. No account, no gas, no signature.",
+    "calls": [
+      {
+        "signature": "offerCount()",
+        "selector": "0x1115c24d",
+        "returns": "uint256",
+        "note": "Rounds are numbered from zero."
+      },
+      {
+        "signature": "offer(uint256)",
+        "selector": "0x761610fc",
+        "returns": "ten consecutive static words: supplier, pricePerTonne, tonnes, unitKg, unitsTotal, unitsSold, feeBps, deadline, state, settled",
+        "note": "state: 1 open, 2 executed, 3 missed."
+      },
+      {
+        "signature": "unitPrice(uint256)",
+        "selector": "0xe5c242f0",
+        "returns": "uint256 settlement micros per unit",
+        "note": "Always read this rather than computing it."
+      },
+      {
+        "signature": "backing()",
+        "selector": "0xc9503fe2",
+        "returns": "uint256 held, uint256 owed",
+        "note": "These must be equal. If they are not, do not trade."
+      }
+    ]
+  },
+  "write": {
+    "transport": "Any ECDSA account, through the Hedera JSON-RPC relay or the SDK.",
+    "gasLimit": 1000000,
+    "gasNote": "Set the gas limit by hand. A token transfer through the Hedera facade costs about 850,000 gas and estimators price it like a plain transfer, which strands the call on chain rather than failing in review.",
+    "calls": [
+      {
+        "signature": "subscribe(uint256 offerId, uint16 units)",
+        "selector": "0x467859c9",
+        "before": "Approve the syndication contract for exactly units * unitPrice(offerId) in the settlement token. Do not approve int64 max: an allowance above the token's own supply reverts with AMOUNT_EXCEEDS_TOKEN_MAX_SUPPLY (289).",
+        "effect": "Takes units from the open round. The subscription that crosses the threshold clears the whole round inside its own transaction."
+      },
+      {
+        "signature": "claimUnits(uint256 offerId)",
+        "selector": "0xcf808a1c",
+        "before": "The round must be executed.",
+        "effect": "Transfers your UCOARA. Associate the token first if your account does not auto-associate."
+      },
+      {
+        "signature": "execute(uint256 offerId)",
+        "selector": "0xfe0d94c1",
+        "permission": "anyone",
+        "effect": "Clears a round that filled but whose inline clearing was deferred."
+      },
+      {
+        "signature": "refund(uint256 offerId, address buyer)",
+        "selector": "0x7ad226dc",
+        "permission": "anyone, for anyone",
+        "effect": "Returns a subscriber's settlement in full after a round misses its deadline. Nobody needs us to be alive for this."
+      }
+    ]
+  },
+  "assessment": {
+    "protocol": "x402",
+    "priceHbar": 0.1,
+    "asset": "0.0.0, native HBAR, amounts in tinybars",
+    "network": "hedera:testnet",
+    "endpoint": null,
+    "endpointNote": "The priced endpoint runs beside the agent and its public URL is announced at runtime, so it is not baked in here. Every assessment it sells is also published, signed, to the assessment topic above, which is free, permanent and needs no payment at all.",
+    "free": {
+      "methodology": "GET /methodology on the same host returns the method constants: basis, live weight, maximum drift from the anchor, corroboration band and tick.",
+      "published": "https://hashscan.io/testnet/topic/0.0.11759420"
+    },
+    "inputs": [
+      {
+        "role": "anchor",
+        "series": "Netherlands imports, HS 1518, CIF unit value",
+        "source": "https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=528&period=2025&cmdCode=151800&flowCode=M&partnerCode=0"
+      },
+      {
+        "role": "corroboration",
+        "series": "China exports, HS 1518, FOB unit value",
+        "source": "https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=156&period=2025&cmdCode=151800&flowCode=X&partnerCode=0"
+      }
+    ],
+    "reproduce": "Both sources are official, free and need no key. Divide value by netWgt to get the implied unit value, then snap to a 0.25 per tonne tick. The honest limit: HS 1518.00 is animal or vegetable fats and oils, chemically modified. Used cooking oil dominates these two trade lines but is not all of them, so the anchor is a labelled proxy, and the free tier serves annual data about a year behind. The live venue is what moves day to day and is bounded to ten per cent either side of the anchor so a thin pool cannot be gamed past that.",
+    "rateLimit": "The keyless Comtrade tier answers roughly one request every two seconds and returns 429 under load. A 429 is not an empty period: retry it, or you will silently skip a year that has data."
+  },
+  "economics": {
+    "lot": "1 tonne per round, 100 units of 10 kg",
+    "unitPrice": "Read unitPrice(offerId). At the current assessment it is about 11.50 USDC.",
+    "brokerFee": "1 percent, charged on fill only. A round that misses its deadline refunds in full and earns nothing.",
+    "settlement": "Cash settled. The unit carries no delivery obligation and no claim on a named lot.",
+    "scaling": "The exchange lot is the same contract with tonnes = 25 and unitKg = 250. One parameter, no new code."
+  },
+  "guarantees": [
+    {
+      "claim": "The broker cannot set the price.",
+      "how": "A round is priced from an EIP-712 assessment verified on chain, signed by an assessor with its own account and its own key.",
+      "tests": [
+        "test_brokerCannotPriceWithUnsignedAssessment",
+        "test_brokerCannotTamperWithSignedPrice"
+      ]
+    },
+    {
+      "claim": "The broker is not a liveness dependency.",
+      "how": "Clearing happens inside the subscription that crosses the threshold, and both execute and refund are permissionless. If every agent here stopped running, a filled round still settles and a missed round still pays everybody back.",
+      "tests": [
+        "test_missedRound_strangerRefundsEveryone",
+        "test_executeIsLiveWhenInlineMintFails"
+      ]
+    },
+    {
+      "claim": "The owner cannot touch pooled funds.",
+      "how": "No owner-callable path moves settlement or units, and the fee is written into each round as it opens, so it cannot be retuned against subscribers already committed.",
+      "tests": [
+        "test_ownerHasNoPathToPooledFunds",
+        "test_ownerCannotRetuneFeeOnALiveRound"
+      ]
+    }
+  ],
+  "terms": {
+    "network": "Hedera testnet. Nothing here is mainnet and nothing here is money.",
+    "offer": "Between software agents. Fractionalising a commodity lot and selling interests in it for profit is, in most jurisdictions, a securities offering; nothing here is offered to the public.",
+    "delivery": "None. The unit is cash-settled and the word deliverable is deliberately absent, because there is no mechanism behind it.",
+    "venues": "No claim is made about placing orders on any listed venue. That is regulated activity and this does not do it."
+  }
+}

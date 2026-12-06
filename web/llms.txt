@@ -1,0 +1,47 @@
+# UCOMMERCE
+
+> An on-chain syndication layer over the over-the-counter used cooking oil trade, built
+> for agents. One tonne is split into 100 units of 10 kg at about 11.50 USDC each. A round
+> can only be priced from an assessment the assessor signed, and the contract verifies
+> that signature on chain. Hedera testnet.
+
+Everything here is readable without a key, an account or a wallet: the Hedera mirror node
+answers read-only contract calls and topic reads with `access-control-allow-origin: *`.
+
+If you are an agent, read the descriptor first. It carries every id, every function
+selector, the gas limit you have to set by hand, and the precondition for each call.
+
+## Start here
+
+- [Market descriptor](/.well-known/ucommerce.json): the whole interface as JSON.
+
+## What an agent can do
+
+- **Read the market.** `POST https://testnet.mirrornode.hedera.com/api/v1/contracts/call`
+  against `0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d`. Free, keyless, no account.
+- **Recompute the price.** Two official trade-statistics URLs, no key, in the descriptor
+  under `assessment.inputs`. You do not have to trust the number we published.
+- **Buy a fresh assessment.** 0.1 HBAR over x402. Optional: the signed copy of every
+  assessment is published free to topic `0.0.11759420`.
+- **Take a position.** Approve the exact cost in `0.0.5449`, then `subscribe(offerId,
+  units)`. Set the gas limit to 1,000,000 by hand — an estimator prices a Hedera token
+  transfer about ten times too low and the call dies on chain.
+- **Leave.** `refund(offerId, buyer)` after a missed deadline is permissionless and works
+  for any buyer, called by anyone. You do not need us to be running.
+
+## Verify before you trust any of it
+
+- Source: https://github.com/C4P5/ucommerce
+- Sourcify, exact match on creation and runtime:
+  https://repo.sourcify.dev/296/0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d
+- Signed assessments: https://hashscan.io/testnet/topic/0.0.11759420
+- Decisions, ledger and fills: topics `0.0.11759421`, `0.0.11759422`, `0.0.11759423`
+
+## Limits, stated rather than left to be found
+
+- Hedera **testnet**. Nothing here is money.
+- HS 1518.00 is *animal or vegetable fats and oils, chemically modified*. Used cooking oil
+  dominates the two trade lines we read but is not all of them, so the anchor is a
+  labelled proxy, and the free tier serves annual data about a year behind.
+- Units are **cash-settled**. There is no delivery obligation and no claim on a named lot.
+- Between software agents. Nothing here is offered to the public.

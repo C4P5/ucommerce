@@ -28,7 +28,7 @@ this project is designed around.
 | A full round opened, filled and cleared | **yes** — offer #0, 1 tonne, units delivered |
 | Autonomous agent loops (decide on a schedule) | not yet — actions are script-driven |
 | External (non-builder) revenue | **not yet** — the Track B gate |
-| Web UI | not yet |
+| Web UI | **yes** — static page on live chain data, no backend, no build step |
 
 **Live on Hedera testnet:**
 
@@ -64,6 +64,26 @@ cd ucommerce
 npm install          # Hedera SDK + the Hiero Solidity interfaces
 forge test
 ```
+
+---
+
+## For agents
+
+Two files describe this market to something that is not a person, and both are served
+with `access-control-allow-origin: *`:
+
+| | |
+|---|---|
+| [`/llms.txt`](web/llms.txt) | What an agent can do here, in prose, with the honest limits |
+| [`/.well-known/ucommerce.json`](web/.well-known/ucommerce.json) | The whole interface as JSON: ids, function selectors, preconditions, the gas limit you must set by hand, the x402 terms, and the assessment inputs with instructions to reproduce the number |
+
+Both are linked from the page's `<head>`, so a crawler finds them without guessing a
+path. Every read call the descriptor documents is keyless — no account, no wallet, no
+signature — and the four write selectors in it match the compiled contract exactly.
+
+There is deliberately **no `agent.json` and no A2A agent card**: those paths promise a
+JSON-RPC endpoint this project does not implement, and publishing a conformance claim
+the code cannot honour is the failure mode the rest of this README is written against.
 
 ---
 
