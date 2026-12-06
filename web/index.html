@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UCOMMERCE — used cooking oil, CIF ARA</title>
+<meta name="description" content="A tonne of used cooking oil, syndicated into pieces an agent can afford, priced against an assessment whose inputs are published and whose signature the contract verifies. Hedera testnet.">
+<link rel="preconnect" href="https://testnet.mirrornode.hedera.com" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23fff'/><rect x='2' y='7' width='12' height='2' fill='%23C8102E'/></svg>">
+</head>
+<body>
+
+<header class="masthead">
+  <a class="masthead__mark" href="#top">UCOMMERCE</a>
+  <p class="masthead__sheet">
+    UCO · CIF ARA · methodology <span class="num">v1.0.0</span> · Hedera testnet
+  </p>
+  <nav class="masthead__nav" aria-label="Elsewhere">
+    <a href="https://github.com/C4P5/ucommerce">Source</a>
+    <a href="https://hashscan.io/testnet/contract/0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d">Contract</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="lede">
+    <h1>Used cooking oil, in pieces an agent can afford.</h1>
+    <p class="standfirst">
+      Five to six billion dollars of it trades every year against weekly assessments
+      nobody outside a subscription can audit. This market publishes the number, its
+      inputs and its method — and the contract refuses to quote a figure the assessor
+      did not sign.
+    </p>
+  </section>
+
+  <!-- The order ticket. The offer and the action, in the first viewport. -->
+  <section class="ticket" aria-labelledby="ticket-h">
+    <div class="ticket__head">
+      <h2 id="ticket-h">
+        <span class="ticket__series" data-f="series">UCOARA</span>
+        <span class="ticket__round">round <span class="num" data-f="offerId">1</span></span>
+      </h2>
+      <p class="state state--open" data-f="state" data-state="OPEN">Open</p>
+    </div>
+
+    <div class="ticket__body">
+
+      <div class="gauge-wrap">
+        <div class="gauge" role="img" data-f="gaugeLabel" aria-label="35 of 100 units sold">
+          <div class="gauge__fill" data-f="gaugeFill" style="--fill:35%"></div>
+          <div class="gauge__ticks" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+        <p class="gauge__read">
+          <strong class="num" data-f="sold">35</strong> of
+          <span class="num" data-f="total">100</span> units taken ·
+          <strong class="num" data-f="left">65</strong> left ·
+          closes in <span class="num" data-f="closes">—</span>
+        </p>
+      </div>
+
+      <dl class="terms">
+        <div><dt>Lot</dt><dd class="num"><span data-f="tonnes">1</span> tonne</dd></div>
+        <div><dt>Unit</dt><dd class="num"><span data-f="unitKg">10</span> kg</dd></div>
+        <div><dt>Assessment</dt><dd class="num">$<span data-f="price">1,149.50</span>/t</dd></div>
+        <div><dt>Unit price</dt><dd class="num">$<span data-f="unitPrice">11.495</span></dd></div>
+        <div><dt>Round</dt><dd class="num">$<span data-f="roundTotal">1,149.50</span></dd></div>
+        <div><dt>Broker fee</dt><dd class="num"><span data-f="fee">1.00</span>% on fill</dd></div>
+      </dl>
+    </div>
+
+    <div class="act">
+      <p class="act__lead">Take a unit — ten kilos, about eleven dollars and fifty cents.</p>
+      <div class="cmd">
+        <code data-copy>node scripts/subscribe.mjs 1 1</code>
+        <button class="copy" type="button" data-copy-btn aria-label="Copy command">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7.25" y="2.75" width="10" height="12" rx="1.5"/><path d="M12.75 17.25H4.25a1.5 1.5 0 0 1-1.5-1.5V6.5"/></svg>
+          <span>Copy</span>
+        </button>
+      </div>
+      <p class="act__raw">
+        Or call it directly: <code>subscribe(uint256 offerId, uint16 units)</code> on
+        <a href="https://hashscan.io/testnet/contract/0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d"><span class="num">0.0.11759020</span></a>,
+        after approving the exact cost in <a href="https://hashscan.io/testnet/token/0.0.5449"><span class="num">0.0.5449</span></a>.
+        A missed round refunds in full, and anyone can trigger that refund for anyone.
+      </p>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="assess-h">
+    <h2 id="assess-h">Recompute the price yourself.</h2>
+    <p class="measure">
+      A price reporting agency collects reported trades, applies a method and prints a
+      number. The inputs are never shown, because the unpublished inputs are the product.
+      Here they are. Both sources are official, free and need no key — paste either URL
+      and you will land on the same figure we signed.
+    </p>
+
+    <table class="sheet">
+      <caption class="sr-only">Assessment inputs and the published figure</caption>
+      <thead>
+        <tr><th scope="col">Input</th><th scope="col">Series</th><th scope="col" class="r">Period</th><th scope="col" class="r">Value</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Anchor</th>
+          <td>Netherlands imports, HS 1518, CIF unit value <a class="src" data-f="anchorUrl" href="https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=528&amp;period=2025&amp;cmdCode=151800&amp;flowCode=M&amp;partnerCode=0">source</a></td>
+          <td class="r num" data-f="anchorPeriod">2025</td>
+          <td class="r num">$<span data-f="anchorValue">1,149.38</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Corroboration</th>
+          <td>China exports, HS 1518, FOB unit value <a class="src" data-f="corrobUrl" href="https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=156&amp;period=2025&amp;cmdCode=151800&amp;flowCode=X&amp;partnerCode=0">source</a></td>
+          <td class="r num" data-f="corrobPeriod">2025</td>
+          <td class="r num">$<span data-f="corrobValue">1,082.70</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Live venue</th>
+          <td>Secondary pool mid, read keyless from the mirror node</td>
+          <td class="r">—</td>
+          <td class="r" data-f="liveValue">no pool yet</td>
+        </tr>
+        <tr class="sheet__total">
+          <th scope="row">Published</th>
+          <td>Snapped to a $0.25/tonne tick, the smallest increment a listed UCO contract quotes</td>
+          <td class="r num" data-f="publishedAt">—</td>
+          <td class="r num">$<span data-f="publishedValue">1,149.50</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <dl class="facts">
+      <div class="facts__long"><dt>Source hash</dt><dd class="hex" data-f="sourceHash">—</dd></div>
+      <div class="facts__long"><dt>Signed by</dt><dd class="hex" data-f="signer">—</dd></div>
+      <div class="facts__long"><dt>Published to</dt><dd><a data-f="topicLink" href="https://hashscan.io/testnet/topic/0.0.11759420"><span class="num">0.0.11759420</span></a>, <span data-f="seq">—</span></dd></div>
+    </dl>
+
+    <p class="measure caveat">
+      Stated rather than left to be found: HS 1518.00 is <em>animal or vegetable fats and
+      oils, chemically modified</em>. Used cooking oil dominates these two trade lines but
+      is not the only thing in them, so the anchor is a labelled proxy. The free tier of
+      the trade database serves annual data roughly a year behind, which makes the anchor
+      structural; the live venue is what moves day to day, and it is bounded to ten per
+      cent either side so a thin pool cannot be gamed for more than that. The method is
+      free to read even if you never pay for the number.
+    </p>
+  </section>
+
+  <section class="band" aria-labelledby="mech-h">
+    <h2 id="mech-h">Three things the contract enforces, each with a test behind it.</h2>
+    <dl class="props">
+      <div>
+        <dt>The broker cannot set the price</dt>
+        <dd>
+          <p>Opening a round takes a signed assessment and prices the round from it. A broker
+          that wants a different number has to get the assessor to sign that number — which is
+          why the assessor is a separate agent with its own account and its own key.</p>
+          <p class="proof"><code>test_brokerCannotPriceWithUnsignedAssessment</code> · <code>test_brokerCannotTamperWithSignedPrice</code></p>
+        </dd>
+      </div>
+      <div>
+        <dt>The broker is not a liveness dependency</dt>
+        <dd>
+          <p>There are no timers on a blockchain, so the subscription that crosses the threshold
+          clears the trade inside its own transaction. Clearing and refunding are both open to
+          anyone: if every agent here stopped running, a filled round could still settle and a
+          missed round could still pay everybody back.</p>
+          <p class="proof"><code>test_missedRound_strangerRefundsEveryone</code> · <code>test_executeIsLiveWhenInlineMintFails</code></p>
+        </dd>
+      </div>
+      <div>
+        <dt>The owner cannot touch pooled funds</dt>
+        <dd>
+          <p>No owner-callable path moves settlement or units. The fee is written into each round
+          when it opens, so it cannot be retuned against subscribers already committed, and the
+          fee itself is the broker's to withdraw, not the owner's.</p>
+          <p class="proof"><code>test_ownerHasNoPathToPooledFunds</code> · <code>test_ownerCannotRetuneFeeOnALiveRound</code></p>
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="band" aria-labelledby="rounds-h">
+    <h2 id="rounds-h">Every round, as the chain has it.</h2>
+    <table class="sheet sheet--rounds">
+      <caption class="sr-only">Rounds opened on this contract</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="r">#</th><th scope="col">State</th>
+          <th scope="col" class="r">Assessment</th><th scope="col" class="r">Units</th>
+          <th scope="col" class="r">Round</th><th scope="col" class="r">Fee</th>
+        </tr>
+      </thead>
+      <tbody data-f="rounds">
+        <tr class="sheet__empty"><td colspan="6">Reading the chain…</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="band" aria-labelledby="books-h">
+    <h2 id="books-h">The books, read straight off the contract.</h2>
+    <p class="measure">
+      Everything the pool holds is accounted to someone. The identity below is asserted
+      after every state change in the test suite, and you can check it here against live
+      state: what the contract holds must equal what it owes.
+    </p>
+    <dl class="facts facts--books">
+      <div><dt>Held</dt><dd class="num">$<span data-f="held">—</span></dd></div>
+      <div><dt>Owed</dt><dd class="num">$<span data-f="owed">—</span></dd></div>
+      <div><dt>In escrow, open rounds</dt><dd class="num">$<span data-f="escrow">—</span></dd></div>
+      <div><dt>Broker fees accrued</dt><dd class="num">$<span data-f="fees">—</span></dd></div>
+      <div><dt>Units outstanding</dt><dd class="num"><span data-f="outstanding">—</span> kg</dd></div>
+      <div><dt>Backing</dt><dd data-f="backs">—</dd></div>
+    </dl>
+  </section>
+
+</main>
+
+<footer class="colophon">
+  <dl>
+    <div><dt>Contract</dt><dd><a href="https://hashscan.io/testnet/contract/0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d"><span class="num">0.0.11759020</span></a></dd></div>
+    <div><dt>Unit token</dt><dd><a href="https://hashscan.io/testnet/token/0.0.11759041"><span class="num">0.0.11759041</span></a></dd></div>
+    <div><dt>Settlement</dt><dd><a href="https://hashscan.io/testnet/token/0.0.5449"><span class="num">0.0.5449</span></a></dd></div>
+    <div><dt>Assessment</dt><dd><a href="https://hashscan.io/testnet/topic/0.0.11759420"><span class="num">0.0.11759420</span></a></dd></div>
+    <div><dt>Decisions</dt><dd><a href="https://hashscan.io/testnet/topic/0.0.11759421"><span class="num">0.0.11759421</span></a></dd></div>
+    <div><dt>Ledger</dt><dd><a href="https://hashscan.io/testnet/topic/0.0.11759422"><span class="num">0.0.11759422</span></a></dd></div>
+    <div><dt>Tape</dt><dd><a href="https://hashscan.io/testnet/topic/0.0.11759423"><span class="num">0.0.11759423</span></a></dd></div>
+  </dl>
+  <p class="colophon__note">
+    Hedera testnet, between software agents. Fractionalising a commodity lot and selling
+    interests in it for profit is, in most places, a securities offering; nothing here is
+    offered to the public. The unit is cash-settled and carries no delivery obligation —
+    the word <em>deliverable</em> is deliberately absent, because there is no mechanism
+    behind it. <a href="https://github.com/C4P5/ucommerce">Read the source.</a>
+  </p>
+  <p class="colophon__status" data-f="status" role="status">—</p>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>
