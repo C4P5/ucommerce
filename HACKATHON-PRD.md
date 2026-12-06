@@ -360,13 +360,18 @@ From the 46-defect audit of the sibling contract. Items that apply here:
 
 | Role | Account | Note |
 |---|---|---|
-| Funding source | `0.0.7899676` · ECDSA · 1,998.27 ℏ | **funding only.** This is the sibling project's current contract owner — it must not hold a role here |
+| Deployer / owner | `0.0.7899676` · ECDSA · 1,998.27 ℏ | also funding source. Reuse is fine: only one project is submitted, so there is no From-Scratch implication, and on testnet a shared history reads as a year of continuous work. It is **not** an agent's operating key, which is what the audit's "never leave ownership on the hot deployer EOA" is actually about |
 | Funding reserve | `0.0.7898549` · ED25519 · 965.07 ℏ | **reserve only.** ED25519 can never satisfy `ecrecover`, so it can never be a registered party |
 | Compromised | `0.0.7899672` · 147.78 ℏ + 1,224.25 of `0.0.5449` | **leaked key.** Signs exactly one transaction ever: the sweep. Then abandoned |
-| Deployer | fresh ECDSA | created via `AccountCreateTransaction` |
-| Assessor agent | fresh ECDSA | own account, own ledger |
-| Broker agent | fresh ECDSA | own account, own ledger — the hero agent |
-| Fallback buyer | fresh ECDSA | protects the video, never the qualification |
+| Assessor agent | fresh ECDSA `0x8185…5356` | own account, own ledger |
+| Broker agent | fresh ECDSA `0x4e48…e108` | own account, own ledger — the hero agent |
+| Fallback buyer | fresh ECDSA `0x6ee8…05ce` | protects the video, never the qualification |
+
+**Why the agents get fresh accounts even though wallet reuse is fine.** Track B requires
+"a revenue and cost ledger covering the demo period, viewable on HashScan." An account
+carrying a year of unrelated traffic makes that ledger unreadable to a judge who opens
+HashScan — the demo period's revenue and cost have to be legible *as* the books. This is
+a scoring argument, not a security one.
 
 ---
 
@@ -382,7 +387,12 @@ From the 46-defect audit of the sibling contract. Items that apply here:
 
 ## Open items requiring CAPS (cannot be resolved from code)
 
-1. **Can one team file two submissions** (a Continuity entry and this From Scratch one)? ethglobal.com is Cloudflare-blocked to automated requests — must be read by hand. **This is qualification-level.**
-2. **Confirm the video limit** is ≤5 min for this event, not the 2–4 min auto-reject band from a previous hackathon.
-3. **Send the OTC enquiries** (≥3 traders/aggregators).
-4. **Advertise the x402 endpoint** in Discord the moment it is live.
+**Resolved 2026-12-06: UCOMMERCE is the only submission.** The sibling project's v2 is
+not entered — this market fits the event's framing better. That closes the one
+qualification-level unknown (whether a team may file two submissions), and it also means
+sharing a wallet with earlier work carries no From-Scratch implication.
+
+1. **Confirm the video limit** is ≤5 min for this event, not the 2–4 min auto-reject band
+   from a previous hackathon. Low priority: building to ~3:30 is safe under either rule.
+2. **Send the OTC enquiries** (≥3 traders/aggregators). See `docs/otc-enquiry.md`.
+3. **Advertise the x402 endpoint** in Discord the moment it is live.
