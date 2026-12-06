@@ -53,6 +53,15 @@ export const METHOD = {
     /// If the two official series disagree by more than this, something is
     /// wrong with the data pull and no assessment is published at all.
     corroborationBand: [0.5, 2.0],
+    /// Published on a tick, like any real contract. $0.25/tonne is Bursa
+    /// FUCO's own minimum price fluctuation.
+    ///
+    /// It is not only realism: Syndication.sol rejects terms whose unit price
+    /// would lose value to flooring, and an unrounded micro-precision price
+    /// fails that guard for a 10 kg unit. Any multiple of $0.25 divides evenly
+    /// for every whole-kilogram unit size, so the tick makes the guard a
+    /// non-issue rather than something to work around.
+    tickMicros: 250_000,
     sources: {
         anchor: {
             label: "Netherlands imports, HS 1518, CIF unit value",
@@ -176,8 +185,11 @@ export function compose({anchor, corroboration, live, observedAt}) {
     if (live) {
         const pulled = a + METHOD.liveWeight * (live.unitValueMicros - a);
         const bound = a * METHOD.maxDriftFromAnchor;
-        price = Math.round(Math.min(Math.max(pulled, a - bound), a + bound));
+        price = Math.min(Math.max(pulled, a - bound), a + bound);
     }
+    // Snap to the published tick, last, so the figure that gets signed is the
+    // figure that gets quoted.
+    price = Math.round(price / METHOD.tickMicros) * METHOD.tickMicros;
 
     const inputs = {
         method: METHOD,
