@@ -13,7 +13,7 @@ npm-debug.log*
 out/
 cache/
 broadcast/
-lib/
+# lib/ is NOT ignored: forge deps are git submodules, judges clone --recursive
 
 # os / editor
 .DS_Store
