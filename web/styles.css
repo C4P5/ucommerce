@@ -1,6 +1,14 @@
 /* UCOMMERCE — an assessment sheet and an order ticket.
    The world here is an interface language: a price-reporting sheet and a trading
-   screen. The page carries that grammar rather than dressing a generic layout in it. */
+   screen, set on warm paper with cards carrying the data. The page carries that
+   grammar rather than dressing a generic layout in it.
+
+   Every text pair here was measured, not assumed. On the canvas: ink 17.00:1,
+   ink-2 8.20:1, ink-3 5.46:1, pine 11.16:1. On a card: ink-3 6.06:1, teal
+   6.29:1. Chip text on its own ground: verified 5.42:1, open 5.89:1, executed
+   4.57:1, missed 5.02:1. White on pine 12.40:1, on pine hover 14.64:1. The
+   lowest pair on the page is 4.57:1, so nothing carrying meaning fails AA for
+   normal text. */
 
 @font-face {
   font-family: "Inter var";
@@ -13,16 +21,33 @@
 :root {
   color-scheme: light;
 
-  --paper: #ffffff;
-  --ink: #111111;
-  --ink-2: #5a5a5a;      /* 6.90:1 on paper */
-  --rule: #e4e4e4;
-  --rule-firm: #111111;
-  --accent: #c8102e;     /* 5.88:1 on paper — clears body text, not just large */
-  --accent-wash: #fdf2f3;
+  --canvas: #f4f3ef;     /* warm paper, not white */
+  --card: #ffffff;
+  --inset: #efede9;
+  --ink: #12110f;
+  --ink-2: #4b4843;
+  --ink-3: #66625b;
+  --hair: #e2dfda;
+  --rule-firm: #12110f;
+
+  --pine: #0d3b35;       /* the one action colour */
+  --pine-hi: #092e29;
+  --teal: #0a6c63;       /* verified, and the figure we signed */
+
+  --open: #2f4fbf;       --open-soft: #e6ebfa;
+  --done: #2b7a3e;       --done-soft: #e2f2e6;
+  --missed: #b03a2e;     --missed-soft: #fbe6e3;
+  --notice: #fbefd9;     /* the no-JavaScript strip, and nothing else */
+
+  --r-card: 18px;
+  --r-ctl: 10px;
+
+  --lift: 0 1px 2px rgba(18, 17, 15, 0.05);
+  --lift-2: 0 18px 40px -26px rgba(18, 17, 15, 0.35);
+  --lift-pine: 0 16px 36px -22px rgba(9, 46, 41, 0.55);
 
   --gut: clamp(1rem, 4vw, 4rem);
-  --col: 74ch;
+  --col: 72ch;
 
   --t: 180ms;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -34,40 +59,40 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--canvas);
   color: var(--ink);
   font-family: "Inter var", Inter, system-ui, sans-serif;
-  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  font-size: clamp(0.9375rem, 0.91rem + 0.16vw, 1rem);
   line-height: 1.55;
   font-feature-settings: "cv05" 1, "ss03" 1;
   -webkit-font-smoothing: antialiased;
 }
 
 /* Browser surfaces: the parts we did not draw still belong to the design. */
-::selection { background: var(--accent); color: var(--paper); }
+::selection { background: var(--pine); color: #fff; }
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--pine);
   outline-offset: 2px;
-  border-radius: 1px;
+  border-radius: 3px;
 }
-* { scrollbar-width: thin; scrollbar-color: var(--ink-2) var(--paper); }
+* { scrollbar-width: thin; scrollbar-color: var(--ink-3) var(--canvas); }
 ::-webkit-scrollbar { width: 11px; height: 11px; }
-::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-track { background: var(--canvas); }
 ::-webkit-scrollbar-thumb {
-  background: var(--rule);
-  border: 3px solid var(--paper);
+  background: var(--hair);
+  border: 3px solid var(--canvas);
   border-radius: 99px;
 }
-::-webkit-scrollbar-thumb:hover { background: var(--ink-2); }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
 
 a {
   color: inherit;
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--pine);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
   transition: color var(--t) var(--ease);
 }
-a:hover { color: var(--accent); }
+a:hover { color: var(--pine); }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -87,10 +112,10 @@ a:hover { color: var(--accent); }
 .masthead {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.5rem 1.5rem;
-  padding: 1rem var(--gut);
-  border-bottom: 1px solid var(--rule-firm);
+  padding: 0.85rem var(--gut);
+  border-bottom: 1px solid var(--hair);
 }
 .masthead__mark {
   font-weight: 700;
@@ -100,16 +125,31 @@ a:hover { color: var(--accent); }
 }
 .masthead__sheet {
   margin: 0;
-  color: var(--ink-2);
+  color: var(--ink-3);
   font-size: 0.8125rem;
   letter-spacing: 0.01em;
 }
 .masthead__nav {
   margin-left: auto;
   display: flex;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
   font-size: 0.8125rem;
 }
+
+/* A verified claim gets the verified colour, and links to the record. */
+.chip {
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--r-ctl);
+  background: #e3f1ee;
+  color: var(--teal);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+.chip:hover { color: var(--teal); background: #d7ebe7; }
 
 /* ── lede ─────────────────────────────────────────────────────────────── */
 
@@ -140,7 +180,11 @@ h1 {
 
 .ticket {
   margin: clamp(2rem, 5vw, 3rem) var(--gut) 0;
-  border: 1px solid var(--rule-firm);   /* elevation declared once: a border */
+  background: var(--card);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-card);
+  box-shadow: var(--lift-2);
+  overflow: hidden;      /* lets the action block share the card's corners */
 }
 
 .ticket__head {
@@ -148,8 +192,8 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.75rem 1.25rem;
-  border-bottom: 1px solid var(--rule);
+  padding: 0.85rem clamp(1rem, 2.5vw, 1.5rem);
+  border-bottom: 1px solid var(--hair);
 }
 .ticket__head h2 {
   margin: 0;
@@ -162,25 +206,29 @@ h1 {
   gap: 0.6rem;
 }
 .ticket__series { letter-spacing: 0.08em; }
-.ticket__round { font-weight: 400; color: var(--ink-2); font-size: 0.8125rem; }
+.ticket__round { font-weight: 400; color: var(--ink-3); font-size: 0.8125rem; }
 
+/* State is a chip: its own ground, its own colour, no border to compete with
+   the card's. The three states read apart at a glance and in greyscale. */
 .state {
   margin: 0;
-  padding: 0.2rem 0.6rem;
-  border: 1px solid currentColor;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--r-ctl);
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
-.state--open { color: var(--accent); background: var(--accent-wash); }
-.state--executed, .state--missed { color: var(--ink-2); background: var(--paper); }
+.state--open { color: var(--open); background: var(--open-soft); }
+.state--executed { color: var(--done); background: var(--done-soft); }
+.state--missed { color: var(--missed); background: var(--missed-soft); }
 
 .ticket__body {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: clamp(1.5rem, 4vw, 3rem);
-  padding: clamp(1.25rem, 3vw, 2rem) 1.25rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1rem, 2.5vw, 1.5rem);
 }
 
 /* A fill gauge is a measuring instrument, so it gets a scale with real ticks:
@@ -189,15 +237,15 @@ h1 {
 .gauge {
   position: relative;
   height: 3.25rem;
-  border: 1px solid var(--rule-firm);
-  background: var(--paper);
+  border-radius: var(--r-ctl);
+  background: var(--inset);
   overflow: hidden;
 }
 .gauge__fill {
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--fill, 0%);
-  background: var(--accent);
+  background: var(--pine);
   transition: width 520ms var(--ease);
 }
 .gauge__ticks {
@@ -207,8 +255,8 @@ h1 {
   grid-template-columns: repeat(9, 1fr) 0;
 }
 .gauge__ticks i {
-  border-right: 1px solid var(--rule-firm);
-  opacity: 0.28;
+  border-right: 1px solid var(--ink);
+  opacity: 0.22;
   mix-blend-mode: multiply;
 }
 .gauge__read {
@@ -216,7 +264,7 @@ h1 {
   font-size: 0.875rem;
   color: var(--ink-2);
 }
-.gauge__read strong { color: var(--ink); font-weight: 600; }
+.gauge__read strong { color: var(--ink); font-weight: 650; }
 
 .terms { margin: 0; display: grid; gap: 0; align-content: start; }
 .terms > div {
@@ -225,20 +273,20 @@ h1 {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.5rem 0;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--hair);
 }
 .terms > div:first-child { padding-top: 0; }
-.terms dt { color: var(--ink-2); font-size: 0.875rem; }
-.terms dd { margin: 0; font-weight: 600; text-align: right; }
+.terms dt { color: var(--ink-3); font-size: 0.875rem; }
+.terms dd { margin: 0; font-weight: 650; text-align: right; }
 
 /* ── the action ───────────────────────────────────────────────────────── */
 
 .act {
-  padding: clamp(1.25rem, 3vw, 1.75rem) 1.25rem;
-  border-top: 1px solid var(--rule-firm);
-  background: var(--accent-wash);
+  padding: clamp(1.25rem, 3vw, 1.5rem) clamp(1rem, 2.5vw, 1.5rem);
+  border-top: 1px solid var(--hair);
+  background: var(--inset);
 }
-.act__lead { margin: 0 0 0.75rem; font-weight: 600; max-width: 48ch; }
+.act__lead { margin: 0 0 0.75rem; font-weight: 650; max-width: 48ch; }
 
 .cmd {
   display: flex;
@@ -250,8 +298,9 @@ h1 {
   flex: 1 1 18rem;
   min-width: 0;
   padding: 0.6rem 0.75rem;
-  background: var(--paper);
-  border: 1px solid var(--rule-firm);
+  background: var(--card);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-ctl);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 0.875rem;
   overflow-x: auto;
@@ -261,14 +310,16 @@ h1 {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--rule-firm);
-  background: var(--ink);
-  color: var(--paper);
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--pine);
+  border-radius: var(--r-ctl);
+  background: var(--pine);
+  color: #fff;
   font: inherit;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 650;
   cursor: pointer;
+  box-shadow: var(--lift-pine);
   transition: background var(--t) var(--ease), color var(--t) var(--ease);
 }
 .copy svg {
@@ -276,48 +327,78 @@ h1 {
   fill: none; stroke: currentColor; stroke-width: 1.5;
   stroke-linecap: round; stroke-linejoin: round;
 }
-.copy:hover { background: var(--accent); }
-.copy[data-done="1"] { background: var(--paper); color: var(--ink); }
-.copy:disabled { opacity: 0.45; cursor: not-allowed; }
+.copy:hover { background: var(--pine-hi); border-color: var(--pine-hi); }
+.copy[data-done="1"] { background: var(--card); color: var(--pine); }
+.copy:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
 
-.act__raw {
-  margin: 0.9rem 0 0;
-  max-width: var(--col);
+/* What an agent needs to transact, as three labelled calls rather than a
+   paragraph it has to parse. The gas line is here because an estimator gets it
+   wrong by about ten times and the call dies on chain, not in review. */
+.calls {
+  margin: 1rem 0 0;
+  display: grid;
+  gap: 0;
   font-size: 0.875rem;
   color: var(--ink-2);
 }
-.act__raw code {
+.calls > div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--hair);
+}
+.calls dt {
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding-top: 0.1rem;
+}
+.calls dd { margin: 0; max-width: 60ch; text-wrap: pretty; }
+.calls code {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 0.8125rem;
+  color: var(--ink);
 }
 
 /* ── bands ────────────────────────────────────────────────────────────── */
 
-.band {
-  padding: clamp(3rem, 8vw, 5.5rem) var(--gut) 0;
-}
+.band { padding: clamp(2.75rem, 7vw, 4.5rem) var(--gut) 0; }
 .band h2 {
-  margin: 0 0 1rem;
+  margin: 0 0 0.9rem;
   max-width: 34ch;
-  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.125rem);
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2rem);
   line-height: 1.12;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.024em;
   font-weight: 650;
   text-wrap: balance;
 }
-.caveat { margin-top: 1.5rem; font-size: 0.9375rem; }
+.caveat { margin-top: 1.5rem; font-size: 0.875rem; color: var(--ink-3); }
+
+/* ── cards ────────────────────────────────────────────────────────────── */
+
+.card {
+  margin: 1.5rem 0 0;
+  padding: clamp(0.75rem, 2vw, 1.25rem) clamp(1rem, 2.5vw, 1.5rem);
+  background: var(--card);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-card);
+  box-shadow: var(--lift);
+  overflow-x: auto;      /* a sheet narrower than its columns scrolls, not clips */
+}
 
 /* ── sheets (tables) ──────────────────────────────────────────────────── */
 
 .sheet {
   width: 100%;
-  margin: 1.75rem 0 0;
   border-collapse: collapse;
   font-size: 0.9375rem;
 }
 .sheet th, .sheet td {
   padding: 0.65rem 0.75rem;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--hair);
   text-align: left;
   vertical-align: baseline;
 }
@@ -326,26 +407,26 @@ h1 {
 .sheet thead th {
   border-bottom: 1px solid var(--rule-firm);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-2);
+  color: var(--ink-3);
 }
-.sheet tbody th { font-weight: 600; }
+.sheet tbody th { font-weight: 650; }
+.sheet tbody tr:last-child th, .sheet tbody tr:last-child td { border-bottom: 0; }
 .sheet__total th, .sheet__total td {
-  border-bottom: 0;
   border-top: 1px solid var(--rule-firm);
   font-weight: 650;
 }
-.sheet__total td:last-child { color: var(--accent); }
-.sheet__empty td { color: var(--ink-2); }
-.src { font-size: 0.8125rem; color: var(--ink-2); white-space: nowrap; }
+.sheet__total td:last-child { color: var(--teal); }
+.sheet__empty td { color: var(--ink-3); }
+.src { font-size: 0.8125rem; color: var(--ink-3); white-space: nowrap; }
 
 .sheet--rounds tbody td { font-variant-numeric: tabular-nums; }
 
 /* ── fact rows ────────────────────────────────────────────────────────── */
 
-.facts { margin: 1.75rem 0 0; display: grid; gap: 0; }
+.facts { margin: 1.5rem 0 0; display: grid; gap: 0; }
 .facts > div {
   display: flex;
   flex-wrap: wrap;
@@ -353,16 +434,12 @@ h1 {
   justify-content: space-between;
   gap: 0.5rem 1.5rem;
   padding: 0.6rem 0;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--hair);
   font-size: 0.9375rem;
 }
-.facts dt { color: var(--ink-2); }
-.facts dd { margin: 0; font-weight: 600; text-align: right; }
-.facts--books dd { font-variant-numeric: tabular-nums; }
+.facts dt { color: var(--ink-3); }
+.facts dd { margin: 0; font-weight: 650; text-align: right; }
 
-/* A 64-character hash right-aligned against a label wraps into a ragged
-   two-line block. Give the long values the whole row and set them as the data
-   they are, so they can be read and compared character by character. */
 /* Wide enough and the hash sits on one line beside its label, which reads
    best. Narrower, it cannot, so give it the full row instead of letting it
    wrap ragged against a right edge. The `.facts > div` selector outranks a
@@ -382,29 +459,64 @@ h1 {
   color: var(--ink);
 }
 
+/* ── the books, as a stat grid ────────────────────────────────────────── */
+
+.card--stats { padding: 0; overflow: hidden; }
+
+/* One hairline between cells and none against the card edge: the gap IS the
+   rule, so a row that wraps does not double a border or leave one hanging. */
+.stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1px;
+  background: var(--hair);
+}
+.stats > div {
+  padding: clamp(0.9rem, 2vw, 1.15rem) clamp(1rem, 2.5vw, 1.5rem);
+  background: var(--card);
+}
+.stats dt {
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  /* Two lines reserved so a label that wraps does not drop its own figure
+     out of line with the rest of the row. */
+  min-height: 2.6em;
+}
+.stats dd {
+  margin: 0.3rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ── enforced properties ──────────────────────────────────────────────── */
 
-.props { margin: 2rem 0 0; display: grid; gap: 0; }
+.props { margin: 1.75rem 0 0; display: grid; gap: 0; }
 .props > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
-  padding: 1.5rem 0;
-  border-top: 1px solid var(--rule);
+  padding: 1.35rem 0;
+  border-top: 1px solid var(--hair);
 }
-.props > div:last-child { border-bottom: 1px solid var(--rule); }
+.props > div:last-child { border-bottom: 1px solid var(--hair); }
 .props dt {
   font-weight: 650;
   font-size: 1.0625rem;
   letter-spacing: -0.012em;
 }
 .props dd { margin: 0; max-width: var(--col); color: var(--ink-2); }
-.props dd p { margin: 0 0 0.6rem; text-wrap: pretty; }
+.props dd p { margin: 0 0 0.5rem; text-wrap: pretty; }
 .props dd p:last-child { margin-bottom: 0; }
 .proof code {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 0.8125rem;
-  color: var(--ink);
+  color: var(--ink-3);
 }
 
 @media (min-width: 60rem) {
@@ -423,10 +535,10 @@ h1 {
    back vertical space from the opening so the action stays visible. */
 @media (min-height: 40rem) and (max-height: 52rem) and (min-width: 64rem) {
   .lede { padding-top: 2.25rem; }
-  h1 { font-size: clamp(2rem, 1rem + 2.4vw, 2.75rem); }
+  h1 { font-size: clamp(2rem, 1rem + 2.4vw, 2.625rem); }
   .standfirst { margin-top: 0.9rem; font-size: 1.0625rem; }
   .ticket { margin-top: 1.75rem; }
-  .ticket__body { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+  .ticket__body { padding-top: 1.1rem; padding-bottom: 1.1rem; }
   .gauge { height: 2.75rem; }
   .act { padding-top: 1.1rem; padding-bottom: 1.1rem; }
 }
@@ -446,18 +558,18 @@ h1 {
   font-size: 0.875rem;
 }
 .colophon dl div { display: grid; gap: 0.1rem; }
-.colophon dt { color: var(--ink-2); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
-.colophon dd { margin: 0; font-weight: 600; }
+.colophon dt { color: var(--ink-3); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.colophon dd { margin: 0; font-weight: 650; }
 .colophon__note { margin: 0; max-width: var(--col); font-size: 0.875rem; color: var(--ink-2); text-wrap: pretty; }
-.colophon__status { margin: 1.25rem 0 0; font-size: 0.8125rem; color: var(--ink-2); }
+.colophon__status { margin: 1.25rem 0 0; font-size: 0.8125rem; color: var(--ink-3); }
 
 /* ── the one authored moment ──────────────────────────────────────────────
    Values are correct on first paint; nothing enters from invisible. When live
-   state changes, the figure that moved is marked with an accent rule that
-   decays. One idea — "the market moved" — not a set of scattered effects. */
+   state changes, the figure that moved is marked with a rule that decays. One
+   idea — "the market moved" — not a set of scattered effects. */
 
 @keyframes settle {
-  from { box-shadow: inset 0 -0.55em 0 -0.1em var(--accent); color: var(--accent); }
+  from { box-shadow: inset 0 -0.55em 0 -0.1em var(--done-soft); color: var(--pine); }
   to   { box-shadow: inset 0 -0.55em 0 -0.1em transparent; }
 }
 .moved { animation: settle 1500ms var(--ease); }
@@ -477,6 +589,7 @@ h1 {
   .masthead__nav { margin-left: 0; width: 100%; }
   .sheet { font-size: 0.875rem; }
   .sheet th, .sheet td { padding: 0.55rem 0.5rem; }
+  .calls > div { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 30rem) {
@@ -488,8 +601,8 @@ h1 {
 .noscript {
   margin: 0;
   padding: 0.9rem var(--gut);
-  border-bottom: 1px solid var(--rule-firm);
-  background: var(--accent-wash);
+  border-bottom: 1px solid var(--hair);
+  background: var(--notice);
   font-size: 0.875rem;
   color: var(--ink);
 }
