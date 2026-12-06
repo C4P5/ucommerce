@@ -101,6 +101,42 @@ console.log(`  status          ${rc.status === 1 ? "SUCCESS" : "FAILED"}  (gas u
 
 const id = (await read.offerCount()) - 1n;
 const o = await read.offer(id);
+
+// Publish the decision AT THE MOMENT IT WAS MADE, carrying the transaction it
+// produced. A trail written later and presented as contemporaneous is not an
+// audit trail; this one is contemporaneous by construction.
+try {
+    const {publish} = await import("../src/agent/hcs-write.mjs");
+    const rec = await publish("HCS_DECISIONS", "BROKER", {
+        kind: "decision",
+        action: "openOffer",
+        offerId: Number(id),
+        transaction: tx.hash,
+        decidedBy: env("BROKER_ID"),
+        chose: {lotTonnes: TONNES, unitKg: UNIT_KG, unitsTotal: UNITS, deadlineUnix: deadline},
+        couldNotChoose: {
+            pricePerTonneMicros: String(a.pricePerTonne),
+            why: "the price comes from an assessment signed by the assessor, verified on chain"
+        },
+        assessment: {
+            pricePerTonneMicros: String(a.pricePerTonne),
+            observedAt: a.observedAt,
+            sourceHash: a.sourceHash,
+            signer: assessor.address,
+            basis: METHOD.basis,
+            methodology: `v${METHOD.version}`
+        },
+        rationale:
+            `${TONNES}t at $${(a.pricePerTonne / 1e6).toFixed(2)}/t is ` +
+            `$${((unitPrice * UNITS) / 1e6).toFixed(2)} — too large for any one counterparty here. ` +
+            `Split ${UNITS} ways it is $${(unitPrice / 1e6).toFixed(3)} a unit.`,
+        writtenAt: new Date().toISOString()
+    });
+    console.log(`  decision        HCS ${env("HCS_DECISIONS")} seq ${rec.sequence}`);
+} catch (e) {
+    // The round is already open on chain; failing to log must not undo it.
+    console.log(`  decision        NOT PUBLISHED (${e.message}) — run scripts/publish-books.mjs`);
+}
 console.log(`\n  OFFER #${id}`);
 console.log(`    state         ${["NONE", "OPEN", "EXECUTED", "MISSED"][Number(o.state)]}`);
 console.log(`    pricePerTonne ${o.pricePerTonne}  ($${(Number(o.pricePerTonne) / 1e6).toFixed(2)}/t, snapshotted)`);

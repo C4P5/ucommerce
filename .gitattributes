@@ -1,0 +1,18 @@
+# Solidity's metadata hash covers the source file's bytes, so CRLF vs LF
+# changes the compiled bytecode and breaks source verification. Anyone who
+# clones this on Windows with autocrlf on would rebuild to a different hash
+# than the one Sourcify matched. Pin every text file to LF.
+* text=auto eol=lf
+
+*.sol   text eol=lf
+*.mjs   text eol=lf
+*.js    text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.toml  text eol=lf
+*.lock  text eol=lf
+
+*.woff2 binary
+*.png   binary

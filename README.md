@@ -23,7 +23,7 @@ this project is designed around.
 | `Syndication.sol` | **written, deployed, 34 tests green** |
 | Test suite | **34/34 passing** offline against a mocked `0x167` |
 | Assessment pipeline | **working** — `npm run assess`, live official data, keyless |
-| Assessment signed + published to HCS | **yes** — topic `0.0.11759420`, seq 1 |
+| All four HCS topics carrying messages | **yes** — assessment, decisions, ledger, tape |
 | Assessment sold over x402 | **yes** — broker paid 0.1 ℏ, settled on chain |
 | A full round opened, filled and cleared | **yes** — offer #0, 1 tonne, units delivered |
 | Autonomous agent loops (decide on a schedule) | not yet — actions are script-driven |
@@ -34,7 +34,7 @@ this project is designed around.
 
 | | |
 |---|---|
-| `Syndication.sol` | [`0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d`](https://hashscan.io/testnet/contract/0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d) · `0.0.11759020` |
+| `Syndication.sol` | [`0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d`](https://hashscan.io/testnet/contract/0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d) · `0.0.11759020` · **source verified, [`exact_match`](https://sourcify.dev/server/v2/contract/296/0xB084C8e90031DcEe5E9Cea7cE30f274648110d6d)** |
 | UCO unit token | [`0.0.11759041`](https://hashscan.io/testnet/token/0.0.11759041) — "UCOMMERCE UCO CIF ARA" (UCOARA), 3 dp, **supply key only** |
 | Settlement | [`0.0.5449`](https://hashscan.io/testnet/token/0.0.5449) |
 
@@ -43,13 +43,18 @@ The token's key structure is checked against the mirror node by
 `freeze_key`, `wipe_key`, `pause_key` and `fee_schedule_key` are all **`none`**. There is
 no key in existence that could freeze or seize a holder's units, including ours.
 
-> **Disclosure: the live instance above predates one fix.** Measured on testnet, HTS token
-> creation cost ~24.5 ℏ and the precompile returned the unspent remainder to the
-> *contract*, leaving **25.50 ℏ** in it with no function able to move it — stranded funds,
-> which is the defect class this project is built against. `initialize` now hands the
-> remainder back to the caller (`test_initializeStrandsNoHbarInTheContract`). The deployed
-> instance was created before that change and still holds the 25.50 ℏ; the final
-> submission deployment includes the fix. Said here rather than left to be found.
+> **Disclosure: the verified source is one commit behind this branch.** Measured on
+> testnet, HTS token creation cost ~24.5 ℏ and the precompile returned the unspent
+> remainder to the *contract*, leaving **25.50 ℏ** in it with no function able to move it —
+> stranded funds, which is the defect class this project is built against. `initialize`
+> now hands the remainder back (`test_initializeStrandsNoHbarInTheContract`), a 17-line
+> change made *after* this instance was deployed.
+>
+> So Sourcify is verified against [`8dff4f7`](https://github.com/C4P5/ucommerce/blob/8dff4f7/src/Syndication.sol),
+> which is exactly the bytecode running at that address — an `exact_match` on both
+> creation and runtime code. `HEAD` carries the extra fix and will be the final
+> deployment. Verifying the source that actually runs, and saying which commit it is,
+> beats verifying a source that does not.
 
 Run the tests:
 
