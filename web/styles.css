@@ -37,7 +37,7 @@
   --open: #2f4fbf;       --open-soft: #e6ebfa;
   --done: #2b7a3e;       --done-soft: #e2f2e6;
   --missed: #b03a2e;     --missed-soft: #fbe6e3;
-  --notice: #fbefd9;     /* the no-JavaScript strip, and nothing else */
+  --warn: #8f5200;       --notice: #fbefd9;   /* a deadline passed, and the no-JS strip */
 
   --r-card: 18px;
   --r-ctl: 10px;
@@ -223,6 +223,9 @@ h1 {
 .state--open { color: var(--open); background: var(--open-soft); }
 .state--executed { color: var(--done); background: var(--done-soft); }
 .state--missed { color: var(--missed); background: var(--missed-soft); }
+/* Deadline passed, still OPEN on chain because nobody has poked it yet. Not
+   the same thing as MISSED, and said so. */
+.state--expired { color: var(--warn); background: var(--notice); }
 
 .ticket__body {
   display: grid;
@@ -294,6 +297,8 @@ h1 {
   align-items: stretch;
   gap: 0.5rem;
 }
+.cmd[hidden] { display: none; }   /* no action to take, so no action UI */
+
 .cmd code {
   flex: 1 1 18rem;
   min-width: 0;

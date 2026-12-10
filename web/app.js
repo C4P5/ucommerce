@@ -20,7 +20,8 @@ const SEL = {
   backing: "0xc9503fe2",
   totalEscrow: "0xa3d89844",
   feesAccrued: "0x94db0595",
-  outstandingKg: "0x7505df05"
+  outstandingKg: "0x7505df05",
+  escrowOf: "0x2d2a8d9c"
 };
 const STATES = ["None", "Open", "Executed", "Missed"];
 
@@ -111,13 +112,24 @@ async function readOffers() {
   );
 }
 
-function renderTicket(o) {
+/** A round whose deadline has passed is still `Open` on chain until someone
+ *  pokes it — nothing is automatic, including the state change. For those
+ *  hours the old page showed an OPEN chip and a live buy button over a
+ *  `subscribe` that reverts with PastDeadline(). Offering an action that
+ *  cannot succeed is the exact failure this market argues against, so the
+ *  expired window gets its own state, and its own action: the permissionless
+ *  refund, which at that moment is the thing anyone can actually do. */
+function renderTicket(o, escrowMicros) {
   if (!o) {
     $("state").textContent = "No round open";
     $("state").className = "state state--executed";
     $("gaugeFill").style.setProperty("--fill", "0%");
     return;
   }
+
+  const now = Math.floor(Date.now() / 1000);
+  const expired = o.state === 1 && Number(o.deadline) <= now;
+  const owing = escrowMicros > 0n;
 
   put("series", "UCOARA");
   put("offerId", o.id);
@@ -130,7 +142,17 @@ function renderTicket(o) {
   put("sold", o.unitsSold);
   put("total", o.unitsTotal);
   put("left", o.unitsTotal - o.unitsSold);
-  put("closes", o.state === 1 ? countdown(o.deadline) : "—");
+
+  if (expired) {
+    put("closesLabel", "deadline");
+    put("closes", "passed, unfilled");
+  } else if (o.state === 1) {
+    put("closesLabel", "closes in");
+    put("closes", countdown(o.deadline));
+  } else {
+    put("closesLabel", "round");
+    put("closes", o.state === 2 ? "cleared" : "missed");
+  }
 
   const pct = (o.unitsSold / o.unitsTotal) * 100;
   $("gaugeFill").style.setProperty("--fill", `${pct}%`);
@@ -140,20 +162,50 @@ function renderTicket(o) {
   );
 
   const state = $("state");
-  state.textContent = STATES[o.state];
+  state.textContent = expired ? "Expired" : STATES[o.state];
   state.className =
-    "state " + (o.state === 1 ? "state--open" : o.state === 2 ? "state--executed" : "state--missed");
+    "state " +
+    (expired
+      ? "state--expired"
+      : o.state === 1
+        ? "state--open"
+        : o.state === 2
+          ? "state--executed"
+          : "state--missed");
 
-  // The command names the round it actually buys into.
   const code = document.querySelector("[data-copy]");
-  if (code) code.textContent = `node scripts/subscribe.mjs ${o.id} 1`;
-
-  // An action that cannot be taken says so rather than lying.
   const btn = document.querySelector("[data-copy-btn]");
   const lead = document.querySelector(".act__lead");
-  if (o.state !== 1) {
+
+  // Refundable means: money is still escrowed on a round that can no longer
+  // fill. Only then is the refund a call that succeeds, so only then is it
+  // offered. A MISSED round already paid back has nothing to refund and the
+  // call would revert with NothingToRefund.
+  if ((expired || o.state === 3) && owing) {
+    if (lead)
+      lead.textContent =
+        "The deadline passed with the round unfilled. Nobody has to act — but anyone can, and the contract pays every subscriber back in full.";
+    if (code) {
+      code.textContent = `node scripts/refund.mjs ${o.id}`;
+      code.closest(".cmd").hidden = false;
+    }
+    if (btn) btn.disabled = false;
+  } else if (o.state === 1) {
+    if (code) {
+      code.textContent = `node scripts/subscribe.mjs ${o.id} 1`;
+      code.closest(".cmd").hidden = false;
+    }
+    if (btn) btn.disabled = false;
+  } else {
+    // Nothing can be done to a round that is over, so the control goes away
+    // rather than sitting there greyed out above a command that reverts.
+    if (code) code.closest(".cmd").hidden = true;
     if (btn) btn.disabled = true;
-    if (lead) lead.textContent = "This round has closed. The next one opens against a fresh assessment.";
+    if (lead)
+      lead.textContent =
+        o.state === 2
+          ? "This round cleared. The next one opens against a fresh assessment."
+          : "This round missed its deadline and every subscriber was refunded in full. The next one opens against a fresh assessment.";
   }
 }
 
@@ -260,7 +312,11 @@ async function tick() {
   try {
     // Three independent reads. Nothing here depends on anything else here.
     const [offers] = await Promise.all([readOffers(), readBooks(), readAssessment()]);
-    renderTicket(offers.find((o) => o.state === 1) ?? offers[0]);
+    const shown = offers.find((o) => o.state === 1) ?? offers[0];
+    // The ticket needs to know whether money is still owed on this round, which
+    // is what separates "refundable" from "already paid back".
+    const escrow = shown ? word(await ethCall(SEL.escrowOf + pad(shown.id)), 0) : 0n;
+    renderTicket(shown, escrow);
     renderRounds(offers);
     status.textContent = `Read from the Hedera mirror node at ${new Date().toLocaleTimeString("en-GB")}. No key, no account, no backend — check it yourself.`;
   } catch (e) {
