@@ -611,3 +611,17 @@ h1 {
   font-size: 0.875rem;
   color: var(--ink);
 }
+
+/* A page that outlived its own thesis says so at the top, not in a footnote.
+   Same ground as the no-JavaScript strip: this is a notice, not a feature. */
+.standing-note {
+  margin: 0;
+  padding: 0.9rem var(--gut);
+  border-bottom: 1px solid var(--hair);
+  background: var(--notice);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.standing-note strong { font-weight: 650; }
